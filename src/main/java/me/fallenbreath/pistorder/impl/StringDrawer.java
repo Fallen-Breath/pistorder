@@ -26,11 +26,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.core.BlockPos;
 
+//#if MC >= 26.3
+//$$ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+//$$ import net.minecraft.locale.Language;
+//#endif
+
 //#if MC >= 1.21.11
 //$$ import net.minecraft.network.chat.FormattedText;
 //#endif
 
-//#if MC >= 12105
+//#if MC >= 12105 && MC < 26.2
 //$$ import com.mojang.blaze3d.opengl.GlStateManager;
 //#endif
 
@@ -74,7 +79,14 @@ public class StringDrawer
 	//#if 11600 <= MC && MC < 11700
 	//$$ @SuppressWarnings("deprecation")
 	//#endif
-	public static void drawString(PoseStack matrixStack, BlockPos pos, float tickDelta, float line, String[] texts, int[] colors)
+	public static void drawString(PoseStack matrixStack, BlockPos pos,
+			//#if MC >= 26.3
+			//$$ OrderedSubmitNodeCollector renderContext,
+			//#else
+			float renderContext,
+			//#endif
+			float line, String[] texts, int[] colors
+	)
 	{
 		Minecraft client = Minecraft.getInstance();
 		Camera camera = client.gameRenderer.getMainCamera();
@@ -120,10 +132,12 @@ public class StringDrawer
 			//#endif
 
 			// visibleThroughObjects
+			//#if MC < 26.2
 			//#if MC >= 12105
 			//$$ GlStateManager._disableDepthTest();
 			//#else
 			RenderSystem.disableDepthTest();
+			//#endif
 			//#endif
 
 			//#if MC < 11904
@@ -170,7 +184,17 @@ public class StringDrawer
 
 			float writtenWidth = 0.0F;
 
-			//#if MC >= 26.2
+			//#if MC >= 26.3
+			//$$ for (int i = 0; i < texts.length; i++)
+			//$$ {
+			//$$ 	FormattedText text = FormattedText.of(texts[i]);
+			//$$ 	float renderX = -totalWidth * 0.5F + writtenWidth;
+			//$$ 	float renderY = client.font.wordWrapHeight(text, Integer.MAX_VALUE) * (-0.5F + 1.25F * line);
+			//$$ 	renderContext.submitText(matrixStack, renderX, renderY, Language.getInstance().getVisualOrder(text),
+			//$$ 			false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, colors[i] | 0xFF000000, 0, 0);
+			//$$ 	writtenWidth += client.font.width(texts[i]);
+			//$$ }
+			//#elseif MC >= 26.2
 			//$$ BatchedTextDrawer drawer = BatchedTextDrawer.getActive();
 			//$$ boolean shouldCloseDrawer = drawer == null;
 			//$$ if (shouldCloseDrawer)
@@ -247,7 +271,7 @@ public class StringDrawer
 
 				writtenWidth += client.font.width(texts[i]);
 			}
-			//#endif  // if MC >= 26.2
+			//#endif  // text rendering
 
 			// ========================== Restore Matrix start ==========================
 
@@ -257,10 +281,12 @@ public class StringDrawer
 			//$$ RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 			//#endif
 
+			//#if MC < 26.2
 			//#if MC >= 12105
 			//$$ GlStateManager._enableDepthTest();
 			//#else
 			RenderSystem.enableDepthTest();
+			//#endif
 			//#endif
 
 			matrixStack.popPose();

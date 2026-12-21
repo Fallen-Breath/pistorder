@@ -42,6 +42,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 import java.util.Map;
 
+//#if MC >= 26.3
+//$$ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+//#endif
+
 //#if MC >= 11900
 import net.minecraft.network.chat.Component;
 //#else
@@ -124,7 +128,13 @@ public class Pistorder
 		}
 	}
 
-	public void render(PoseStack matrixStack, float tickDelta)
+	public void render(PoseStack matrixStack,
+			//#if MC >= 26.3
+			//$$ OrderedSubmitNodeCollector renderContext
+			//#else
+			float renderContext
+			//#endif
+	)
 	{
 		if (!this.isEnabled())
 		{
@@ -135,7 +145,7 @@ public class Pistorder
 		this.tickKeyBinding();
 		List<Pair<Level, BlockPos>> removeList = Lists.newArrayList();
 		this.displayMap.forEach((key, display) -> {
-			display.render(matrixStack, tickDelta);
+			display.render(matrixStack, renderContext);
 			if (display.isDisabled())
 			{
 				removeList.add(key);
