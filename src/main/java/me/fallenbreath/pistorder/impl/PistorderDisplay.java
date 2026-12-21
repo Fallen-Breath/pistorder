@@ -45,6 +45,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+//#if MC >= 26.3
+//$$ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+//#endif
+
 public class PistorderDisplay
 {
 	private static final int MAX_PUSH_LIMIT_FOR_CALC = 128;
@@ -211,9 +215,15 @@ public class PistorderDisplay
 		}
 	}
 
-	private static void drawString(PoseStack matrixStack, BlockPos pos, float tickDelta, float line, String text, int color)
+	private static void drawString(PoseStack matrixStack, BlockPos pos,
+			//#if MC >= 26.3
+			//$$ OrderedSubmitNodeCollector renderContext, float line, String text, int color
+			//#else
+			float renderContext, float line, String text, int color
+			//#endif
+	)
 	{
-		StringDrawer.drawString(matrixStack, pos, tickDelta, line, new String[]{text}, new int[]{color});
+		StringDrawer.drawString(matrixStack, pos, renderContext, line, new String[]{text}, new int[]{color});
 	}
 
 	private boolean checkState(Level world)
@@ -231,7 +241,13 @@ public class PistorderDisplay
 	}
 
 	@SuppressWarnings("ConstantConditions")
-	void render(PoseStack matrixStack, float tickDelta)
+	void render(PoseStack matrixStack,
+			//#if MC >= 26.3
+			//$$ OrderedSubmitNodeCollector renderContext
+			//#else
+			float renderContext
+			//#endif
+	)
 	{
 		if (!this.isDisabled())
 		{
@@ -255,10 +271,10 @@ public class PistorderDisplay
 			String actionResult = this.moveSuccess ? INDICATOR_SUCCESS : INDICATOR_FAIL;
 			int goldValue = ColorUtils.getGoldColor();
 
-			drawString(matrixStack, this.pistonPos, tickDelta, -0.5F, String.format("%s %s", I18n.get(actionKey), actionResult), goldValue);
+			drawString(matrixStack, this.pistonPos, renderContext, -0.5F, String.format("%s %s", I18n.get(actionKey), actionResult), goldValue);
 
 			StringDrawer.drawString(
-					matrixStack, this.pistonPos, tickDelta, 0.5F,
+					matrixStack, this.pistonPos, renderContext, 0.5F,
 					new String[]{
 							I18n.get("pistorder.block_count.pre"),
 							String.valueOf(this.movedBlocks.size()),
@@ -269,16 +285,16 @@ public class PistorderDisplay
 
 			for (int i = 0; i < this.movedBlocks.size(); i++)
 			{
-				drawString(matrixStack, this.movedBlocks.get(i), tickDelta, 0.0F, String.valueOf(i + 1), this.color);
+				drawString(matrixStack, this.movedBlocks.get(i), renderContext, 0.0F, String.valueOf(i + 1), this.color);
 			}
 			for (int i = 0; i < this.brokenBlocks.size(); i++)
 			{
-				drawString(matrixStack, this.brokenBlocks.get(i), tickDelta, 0.0F, String.valueOf(i + 1), ColorUtils.getRedColor());
+				drawString(matrixStack, this.brokenBlocks.get(i), renderContext, 0.0F, String.valueOf(i + 1), ColorUtils.getRedColor());
 			}
 
 			if (this.immovableBlockPos != null)
 			{
-				drawString(matrixStack, this.immovableBlockPos, tickDelta, 0.0F, "×", ColorUtils.getDarkRedColor());
+				drawString(matrixStack, this.immovableBlockPos, renderContext, 0.0F, "×", ColorUtils.getDarkRedColor());
 			}
 		}
 	}

@@ -18,6 +18,7 @@
  * along with Pistorder.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//#if MC < 26.3
 package me.fallenbreath.pistorder.impl;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -105,3 +106,4 @@ public class BatchedTextDrawer implements AutoCloseable
 		);
 	}
 }
+//#endif
